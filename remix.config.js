@@ -20,6 +20,17 @@ const commonConfig = {
 /**
  * @type {import('@remix-run/dev').AppConfig}
  */
+const cloudflareWorkersConfig = {
+  serverBuildPath: 'build/worker.js',
+  serverPlatform: 'neutral',
+  server: './server-cloudflare-workers.ts',
+  ignoredRouteFiles: ['**/.*'],
+  serverMinify: true,
+  ...commonConfig,
+};
+/**
+ * @type {import('@remix-run/dev').AppConfig}
+ */
 const cloudflarePagesConfig = {
   serverBuildPath: 'functions/[[path]].js',
   serverPlatform: 'neutral',
@@ -63,10 +74,12 @@ const buildConfig = {
 function selectConfig() {
   if (!['development', 'production'].includes(process.env.NODE_ENV))
     throw new Error(`Unknown NODE_ENV: ${process.env.NODE_ENV}`);
+  if (process.env.CF_WORKERS) return cloudflareWorkersConfig;
   if (process.env.CF_PAGES) return cloudflarePagesConfig;
   if (process.env.NETLIFY) return netlifyConfig;
   if (process.env.NODE_ENV === 'development') return devConfig;
-  if (!process.env.CF_PAGES && !process.env.NETLIFY) return buildConfig;
+  if (!process.env.CF_WORKERS && !process.env.CF_PAGES && !process.env.NETLIFY)
+    return buildConfig;
   throw new Error(`Cannot select config`);
 }
 
